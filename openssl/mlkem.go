@@ -112,9 +112,8 @@ func (dk DecapsulationKeyMLKEM768) Decapsulate(ciphertext []byte) (sharedKey []b
 // EncapsulationKey returns the public encapsulation key necessary to produce
 // ciphertexts.
 func (dk DecapsulationKeyMLKEM768) EncapsulationKey() EncapsulationKeyMLKEM768 {
-	ekBytes := extractEncapsulationKeyBytes(_KeyTypeMLKEM768, dk[:], encapsulationKeySizeMLKEM768)
 	var ek EncapsulationKeyMLKEM768
-	copy(ek[:], ekBytes)
+	extractEncapsulationKeyBytes(_KeyTypeMLKEM768, dk[:], ek[:])
 	return ek
 }
 
@@ -148,7 +147,7 @@ func (ek EncapsulationKeyMLKEM768) Encapsulate() (sharedKey, ciphertext []byte) 
 }
 
 func performEncapsulation(name cString, ciphertextSize int, ek []byte) (sharedKey, ciphertext []byte) {
-	pkey, err := createMLKEMPublicKey(name, ek)
+	pkey, err := ossl.EVP_PKEY_new_raw_public_key_ex(nil, name.ptr(), nil, ek)
 	if err != nil {
 		panic(err)
 	}
@@ -257,9 +256,8 @@ func (dk DecapsulationKeyMLKEM1024) Decapsulate(ciphertext []byte) (sharedKey []
 // EncapsulationKey returns the public encapsulation key necessary to produce
 // ciphertexts.
 func (dk DecapsulationKeyMLKEM1024) EncapsulationKey() EncapsulationKeyMLKEM1024 {
-	ekBytes := extractEncapsulationKeyBytes(_KeyTypeMLKEM1024, dk[:], encapsulationKeySizeMLKEM1024)
 	var ek EncapsulationKeyMLKEM1024
-	copy(ek[:], ekBytes)
+	extractEncapsulationKeyBytes(_KeyTypeMLKEM1024, dk[:], ek[:])
 	return ek
 }
 
@@ -312,58 +310,34 @@ func createMLKEMPrivateKey(name cString, seed []byte) (ossl.EVP_PKEY_PTR, error)
 		return nil, errors.New("mlkem: invalid seed size")
 	}
 
-	bld := newParamBuilder()
-	defer bld.finalize()
-
-	bld.addOctetString(_OSSL_PKEY_PARAM_ML_KEM_SEED, seed)
-
-	params, err := bld.build()
+	// Use a native copy so the seed in the parameter array doesn't need pinning.
+	cseed, err := ossl.CRYPTO_malloc(len(seed), nil, 0)
 	if err != nil {
 		return nil, err
 	}
-	defer ossl.OSSL_PARAM_free(params)
+	defer ossl.CRYPTO_clear_free(cseed, len(seed), nil, 0)
+	copy(unsafe.Slice((*byte)(cseed), len(seed)), seed)
 
-	return newEvpFromParams(name, ossl.EVP_PKEY_KEYPAIR, params)
-}
-
-// createMLKEMPublicKey creates an ML-KEM public key from encoded bytes.
-func createMLKEMPublicKey(name cString, pubKeyBytes []byte) (ossl.EVP_PKEY_PTR, error) {
-	bld := newParamBuilder()
-	defer bld.finalize()
-
-	bld.addOctetString(_OSSL_PKEY_PARAM_PUB_KEY, pubKeyBytes)
-
-	params, err := bld.build()
-	if err != nil {
-		return nil, err
+	params := [2]ossl.OSSL_PARAM{
+		ossl.OSSL_PARAM_construct_octet_string(_OSSL_PKEY_PARAM_ML_KEM_SEED.ptr(), cseed, len(seed)),
+		ossl.OSSL_PARAM_construct_end(),
 	}
-	defer ossl.OSSL_PARAM_free(params)
-
-	return newEvpFromParams(name, ossl.EVP_PKEY_PUBLIC_KEY, params)
+	return newEvpFromParams(name, ossl.EVP_PKEY_KEYPAIR, (ossl.OSSL_PARAM_PTR)(unsafe.Pointer(&params[0])))
 }
 
-// extractEncapsulationKeyBytes extracts the encapsulation key bytes from a decapsulation key.
-func extractEncapsulationKeyBytes(name cString, seed []byte, expectedSize int) []byte {
+// extractEncapsulationKeyBytes writes the public key for seed into dst.
+func extractEncapsulationKeyBytes(name cString, seed, dst []byte) {
 	pkey, err := createMLKEMPrivateKey(name, seed)
 	if err != nil {
 		panic(err)
 	}
 	defer ossl.EVP_PKEY_free(pkey)
 
-	// Extract public key bytes
-	var pubBytes *byte
-	pubLen, err := ossl.EVP_PKEY_get1_encoded_public_key(pkey, &pubBytes)
-	if err != nil {
+	var pubLen int
+	if _, err := ossl.EVP_PKEY_get_octet_string_param(pkey, _OSSL_PKEY_PARAM_PUB_KEY.ptr(), dst, &pubLen); err != nil {
 		panic(err)
 	}
-	defer cryptoFree(unsafe.Pointer(pubBytes))
-
-	if pubLen != expectedSize {
+	if pubLen != len(dst) {
 		panic(errors.New("mlkem: invalid encapsulation key size"))
 	}
-
-	// Copy the bytes before pubBytes is freed
-	result := make([]byte, pubLen)
-	copy(result, unsafe.Slice(pubBytes, pubLen))
-	return result
 }

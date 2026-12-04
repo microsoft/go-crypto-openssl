@@ -29,6 +29,7 @@ void (*_g_BN_free)(_BIGNUM_PTR);
 _BIGNUM_PTR (*_g_BN_lebin2bn)(const unsigned char*, int, _BIGNUM_PTR);
 _BIGNUM_PTR (*_g_BN_new)(void);
 int (*_g_BN_num_bits)(const _BIGNUM_PTR);
+void (*_g_CRYPTO_clear_free)(void*, size_t, const char*, int);
 void (*_g_CRYPTO_free)(void*, const char*, int);
 void* (*_g_CRYPTO_malloc)(size_t, const char*, int);
 void (*_g_DSA_free)(_DSA_PTR);
@@ -165,6 +166,7 @@ int (*_g_EVP_PKEY_keygen_init)(_EVP_PKEY_CTX_PTR);
 _EVP_PKEY_PTR (*_g_EVP_PKEY_new)(void);
 _EVP_PKEY_PTR (*_g_EVP_PKEY_new_raw_private_key)(int, _ENGINE_PTR, const unsigned char*, size_t);
 _EVP_PKEY_PTR (*_g_EVP_PKEY_new_raw_public_key)(int, _ENGINE_PTR, const unsigned char*, size_t);
+_EVP_PKEY_PTR (*_g_EVP_PKEY_new_raw_public_key_ex)(_OSSL_LIB_CTX_PTR, const char*, const char*, const unsigned char*, size_t);
 int (*_g_EVP_PKEY_paramgen)(_EVP_PKEY_CTX_PTR, _EVP_PKEY_PTR*);
 int (*_g_EVP_PKEY_paramgen_init)(_EVP_PKEY_CTX_PTR);
 int (*_g_EVP_PKEY_private_check)(_EVP_PKEY_CTX_PTR);
@@ -501,6 +503,7 @@ void __mkcgo_unload_() {
 }
 
 void __mkcgo_load_3(void* handle) {
+	__mkcgo__dlsym(CRYPTO_clear_free)
 	__mkcgo__dlsym(EC_POINT_set_affine_coordinates)
 	__mkcgo__dlsym(EVP_CIPHER_fetch)
 	__mkcgo__dlsym(EVP_CIPHER_get0_name)
@@ -556,6 +559,7 @@ void __mkcgo_load_3(void* handle) {
 	__mkcgo__dlsym(EVP_PKEY_get_bn_param)
 	__mkcgo__dlsym(EVP_PKEY_get_octet_string_param)
 	__mkcgo__dlsym(EVP_PKEY_get_size)
+	__mkcgo__dlsym(EVP_PKEY_new_raw_public_key_ex)
 	__mkcgo__dlsym(EVP_PKEY_private_check)
 	__mkcgo__dlsym(EVP_PKEY_public_check_quick)
 	__mkcgo__dlsym(EVP_PKEY_set1_encoded_public_key)
@@ -579,6 +583,7 @@ void __mkcgo_load_3(void* handle) {
 }
 
 void __mkcgo_unload_3() {
+	_g_CRYPTO_clear_free = NULL;
 	_g_EC_POINT_set_affine_coordinates = NULL;
 	_g_EVP_CIPHER_fetch = NULL;
 	_g_EVP_CIPHER_get0_name = NULL;
@@ -634,6 +639,7 @@ void __mkcgo_unload_3() {
 	_g_EVP_PKEY_get_bn_param = NULL;
 	_g_EVP_PKEY_get_octet_string_param = NULL;
 	_g_EVP_PKEY_get_size = NULL;
+	_g_EVP_PKEY_new_raw_public_key_ex = NULL;
 	_g_EVP_PKEY_private_check = NULL;
 	_g_EVP_PKEY_public_check_quick = NULL;
 	_g_EVP_PKEY_set1_encoded_public_key = NULL;
@@ -872,6 +878,10 @@ _BIGNUM_PTR _mkcgo_BN_new(uintptr_t *_err_state) {
 
 int _mkcgo_BN_num_bits(const _BIGNUM_PTR _arg0) {
 	return _g_BN_num_bits(_arg0);
+}
+
+void _mkcgo_CRYPTO_clear_free(void* _arg0, size_t _arg1, const char* _arg2, int _arg3) {
+	_g_CRYPTO_clear_free(_arg0, _arg1, _arg2, _arg3);
 }
 
 void _mkcgo_CRYPTO_free(void* _arg0, const char* _arg1, int _arg2) {
@@ -1668,6 +1678,12 @@ _EVP_PKEY_PTR _mkcgo_EVP_PKEY_new_raw_private_key(int _arg0, _ENGINE_PTR _arg1, 
 
 _EVP_PKEY_PTR _mkcgo_EVP_PKEY_new_raw_public_key(int _arg0, _ENGINE_PTR _arg1, const unsigned char* _arg2, size_t _arg3, uintptr_t *_err_state) {
 	_EVP_PKEY_PTR _ret = _g_EVP_PKEY_new_raw_public_key(_arg0, _arg1, _arg2, _arg3);
+	if (_ret == NULL) *_err_state = mkcgo_err_retrieve();
+	return _ret;
+}
+
+_EVP_PKEY_PTR _mkcgo_EVP_PKEY_new_raw_public_key_ex(_OSSL_LIB_CTX_PTR _arg0, const char* _arg1, const char* _arg2, const unsigned char* _arg3, size_t _arg4, uintptr_t *_err_state) {
+	_EVP_PKEY_PTR _ret = _g_EVP_PKEY_new_raw_public_key_ex(_arg0, _arg1, _arg2, _arg3, _arg4);
 	if (_ret == NULL) *_err_state = mkcgo_err_retrieve();
 	return _ret;
 }
