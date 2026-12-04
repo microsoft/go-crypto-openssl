@@ -167,6 +167,34 @@ func testBadLengths[E encapsulationKey, D decapsulationKey[E]](
 	}
 }
 
+func TestMLKEMAllocations(t *testing.T) {
+	if !openssl.SupportsMLKEM768() {
+		t.Skip("ML-KEM-768 not supported on this platform")
+	}
+	if Asan() {
+		t.Skip("skipping allocations test with sanitizers")
+	}
+	dk, err := openssl.GenerateKeyMLKEM768()
+	if err != nil {
+		t.Fatal(err)
+	}
+	allocs := testing.AllocsPerRun(10, func() {
+		sharedKey, ciphertext := dk.EncapsulationKey().Encapsulate()
+		got, err := dk.Decapsulate(ciphertext)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, sharedKey) {
+			t.Fatal("shared keys do not match")
+		}
+	})
+	// Only the ciphertext and the two shared keys need Go heap storage.
+	const maxAllocs = 3
+	if allocs > maxAllocs {
+		t.Errorf("allocs = %v; want <= %d", allocs, maxAllocs)
+	}
+}
+
 func BenchmarkMLKEMKeyGen(b *testing.B) {
 	if !openssl.SupportsMLKEM768() {
 		b.Skip("ML-KEM-768 not supported on this platform")

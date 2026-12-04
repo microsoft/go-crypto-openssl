@@ -167,6 +167,14 @@ func BN_num_bits(arg0 BIGNUM_PTR) int32 {
 	return int32(r0)
 }
 
+var _mkcgo_CRYPTO_clear_free uintptr
+
+func CRYPTO_clear_free(str unsafe.Pointer, num int, file *byte, line int32) {
+	syscallN(0, _mkcgo_CRYPTO_clear_free, uintptr(str), uintptr(num), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(file))), uintptr(line))
+	runtime.KeepAlive(str)
+	runtime.KeepAlive(file)
+}
+
 var _mkcgo_CRYPTO_free uintptr
 
 func CRYPTO_free(str unsafe.Pointer, file *byte, line int32) {
@@ -1297,7 +1305,7 @@ var _mkcgo_EVP_PKEY_decapsulate uintptr
 
 func EVP_PKEY_decapsulate(ctx EVP_PKEY_CTX_PTR, genkey *byte, genkeylen *int, wrappedkey *byte, wrappedkeylen int) (int32, error) {
 	var _err uintptr
-	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_decapsulate, uintptr(ctx), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(genkey))), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(genkeylen))), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(wrappedkey))), uintptr(wrappedkeylen), uintptr(unsafe.Pointer(&_err)))
+	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_decapsulate, uintptr(ctx), uintptr(unsafe.Pointer(genkey)), uintptr(unsafe.Pointer(genkeylen)), uintptr(unsafe.Pointer(wrappedkey)), uintptr(wrappedkeylen), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(ctx)
 	runtime.KeepAlive(genkey)
 	runtime.KeepAlive(genkeylen)
@@ -1376,7 +1384,7 @@ var _mkcgo_EVP_PKEY_encapsulate uintptr
 
 func EVP_PKEY_encapsulate(ctx EVP_PKEY_CTX_PTR, wrappedkey *byte, wrappedkeylen *int, genkey *byte, genkeylen *int) (int32, error) {
 	var _err uintptr
-	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_encapsulate, uintptr(ctx), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(wrappedkey))), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(wrappedkeylen))), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(genkey))), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(genkeylen))), uintptr(unsafe.Pointer(&_err)))
+	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_encapsulate, uintptr(ctx), uintptr(unsafe.Pointer(wrappedkey)), uintptr(unsafe.Pointer(wrappedkeylen)), uintptr(unsafe.Pointer(genkey)), uintptr(unsafe.Pointer(genkeylen)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(ctx)
 	runtime.KeepAlive(wrappedkey)
 	runtime.KeepAlive(wrappedkeylen)
@@ -1607,6 +1615,18 @@ func EVP_PKEY_new_raw_public_key(__type int32, e ENGINE_PTR, key []byte) (EVP_PK
 	runtime.KeepAlive(e)
 	runtime.KeepAlive(key)
 	return EVP_PKEY_PTR(r0), newMkcgoErr("EVP_PKEY_new_raw_public_key", _err)
+}
+
+var _mkcgo_EVP_PKEY_new_raw_public_key_ex uintptr
+
+func EVP_PKEY_new_raw_public_key_ex(ctx OSSL_LIB_CTX_PTR, keytype *byte, propq *byte, key []byte) (EVP_PKEY_PTR, error) {
+	var _err uintptr
+	r0, _ := syscallN(1, _mkcgo_EVP_PKEY_new_raw_public_key_ex, uintptr(ctx), uintptr(unsafe.Pointer(keytype)), uintptr(unsafe.Pointer(propq)), uintptr(unsafe.Pointer(unsafe.SliceData(key))), uintptr(len(key)), uintptr(unsafe.Pointer(&_err)))
+	runtime.KeepAlive(ctx)
+	runtime.KeepAlive(keytype)
+	runtime.KeepAlive(propq)
+	runtime.KeepAlive(key)
+	return EVP_PKEY_PTR(r0), newMkcgoErr("EVP_PKEY_new_raw_public_key_ex", _err)
 }
 
 var _mkcgo_EVP_PKEY_paramgen uintptr
@@ -2615,6 +2635,7 @@ func MkcgoUnload_() {
 }
 
 func MkcgoLoad_3(handle unsafe.Pointer) {
+	_mkcgo_CRYPTO_clear_free = dlsym(handle, "CRYPTO_clear_free\x00", false)
 	_mkcgo_EC_POINT_set_affine_coordinates = dlsym(handle, "EC_POINT_set_affine_coordinates\x00", false)
 	_mkcgo_EVP_CIPHER_fetch = dlsym(handle, "EVP_CIPHER_fetch\x00", false)
 	_mkcgo_EVP_CIPHER_get0_name = dlsym(handle, "EVP_CIPHER_get0_name\x00", false)
@@ -2670,6 +2691,7 @@ func MkcgoLoad_3(handle unsafe.Pointer) {
 	_mkcgo_EVP_PKEY_get_bn_param = dlsym(handle, "EVP_PKEY_get_bn_param\x00", false)
 	_mkcgo_EVP_PKEY_get_octet_string_param = dlsym(handle, "EVP_PKEY_get_octet_string_param\x00", false)
 	_mkcgo_EVP_PKEY_get_size = dlsym(handle, "EVP_PKEY_get_size\x00", false)
+	_mkcgo_EVP_PKEY_new_raw_public_key_ex = dlsym(handle, "EVP_PKEY_new_raw_public_key_ex\x00", false)
 	_mkcgo_EVP_PKEY_private_check = dlsym(handle, "EVP_PKEY_private_check\x00", false)
 	_mkcgo_EVP_PKEY_public_check_quick = dlsym(handle, "EVP_PKEY_public_check_quick\x00", false)
 	_mkcgo_EVP_PKEY_set1_encoded_public_key = dlsym(handle, "EVP_PKEY_set1_encoded_public_key\x00", false)
@@ -2693,6 +2715,7 @@ func MkcgoLoad_3(handle unsafe.Pointer) {
 }
 
 func MkcgoUnload_3() {
+	_mkcgo_CRYPTO_clear_free = 0
 	_mkcgo_EC_POINT_set_affine_coordinates = 0
 	_mkcgo_EVP_CIPHER_fetch = 0
 	_mkcgo_EVP_CIPHER_get0_name = 0
@@ -2748,6 +2771,7 @@ func MkcgoUnload_3() {
 	_mkcgo_EVP_PKEY_get_bn_param = 0
 	_mkcgo_EVP_PKEY_get_octet_string_param = 0
 	_mkcgo_EVP_PKEY_get_size = 0
+	_mkcgo_EVP_PKEY_new_raw_public_key_ex = 0
 	_mkcgo_EVP_PKEY_private_check = 0
 	_mkcgo_EVP_PKEY_public_check_quick = 0
 	_mkcgo_EVP_PKEY_set1_encoded_public_key = 0

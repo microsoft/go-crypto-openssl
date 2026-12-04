@@ -70,8 +70,12 @@ package ossl
 #cgo nocallback _mkcgo_EVP_PKEY_Q_keygen_RSA
 #cgo noescape _mkcgo_EVP_PKEY_Q_keygen_X25519
 #cgo nocallback _mkcgo_EVP_PKEY_Q_keygen_X25519
+#cgo noescape _mkcgo_EVP_PKEY_decapsulate
+#cgo nocallback _mkcgo_EVP_PKEY_decapsulate
 #cgo noescape _mkcgo_EVP_PKEY_derive
 #cgo nocallback _mkcgo_EVP_PKEY_derive
+#cgo noescape _mkcgo_EVP_PKEY_encapsulate
+#cgo nocallback _mkcgo_EVP_PKEY_encapsulate
 #cgo noescape _mkcgo_EVP_PKEY_eq
 #cgo nocallback _mkcgo_EVP_PKEY_eq
 #cgo noescape _mkcgo_EVP_PKEY_fromdata
@@ -86,6 +90,8 @@ package ossl
 #cgo nocallback _mkcgo_EVP_PKEY_get_raw_public_key
 #cgo noescape _mkcgo_EVP_PKEY_keygen
 #cgo nocallback _mkcgo_EVP_PKEY_keygen
+#cgo noescape _mkcgo_EVP_PKEY_new_raw_public_key_ex
+#cgo nocallback _mkcgo_EVP_PKEY_new_raw_public_key_ex
 #cgo noescape _mkcgo_HMAC_CTX_copy
 #cgo nocallback _mkcgo_HMAC_CTX_copy
 #cgo noescape _mkcgo_HMAC_CTX_free
@@ -258,6 +264,10 @@ func BN_new() (BIGNUM_PTR, error) {
 
 func BN_num_bits(arg0 BIGNUM_PTR) int32 {
 	return int32(C._mkcgo_BN_num_bits(arg0))
+}
+
+func CRYPTO_clear_free(str unsafe.Pointer, num int, file *byte, line int32) {
+	C._mkcgo_CRYPTO_clear_free(str, C.size_t(num), (*C.char)(unsafe.Pointer(file)), C.int(line))
 }
 
 func CRYPTO_free(str unsafe.Pointer, file *byte, line int32) {
@@ -1098,6 +1108,12 @@ func EVP_PKEY_new_raw_public_key(__type int32, e ENGINE_PTR, key []byte) (EVP_PK
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_PKEY_new_raw_public_key(C.int(__type), e, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(key))), C.size_t(len(key)), mkcgoNoEscape(&_err))
 	return _ret, newMkcgoErr("EVP_PKEY_new_raw_public_key", uintptr(_err))
+}
+
+func EVP_PKEY_new_raw_public_key_ex(ctx OSSL_LIB_CTX_PTR, keytype *byte, propq *byte, key []byte) (EVP_PKEY_PTR, error) {
+	var _err C.uintptr_t
+	_ret := C._mkcgo_EVP_PKEY_new_raw_public_key_ex(ctx, (*C.char)(unsafe.Pointer(keytype)), (*C.char)(unsafe.Pointer(propq)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(key))), C.size_t(len(key)), mkcgoNoEscape(&_err))
+	return _ret, newMkcgoErr("EVP_PKEY_new_raw_public_key_ex", uintptr(_err))
 }
 
 func EVP_PKEY_paramgen(ctx EVP_PKEY_CTX_PTR, ppkey *EVP_PKEY_PTR) (int32, error) {

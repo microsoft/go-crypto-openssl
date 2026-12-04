@@ -170,6 +170,7 @@ unsigned int OPENSSL_version_patch(void) __attribute__((tag("version"),optional,
 // CRYPTO API
 void *CRYPTO_malloc(size_t num, const char *file, int line);
 void CRYPTO_free(void *str, const char *file, int line);
+void CRYPTO_clear_free(void *str, size_t num, const char *file, int line) __attribute__((tag("3")));
 
 // FIPS API
 int FIPS_mode(void) __attribute__((tag("legacy_1"),tag("init_1"),noerror));
@@ -285,6 +286,7 @@ int EVP_DecryptFinal_ex(_EVP_CIPHER_CTX_PTR ctx, unsigned char *outm, int *outl)
 _EVP_PKEY_PTR EVP_PKEY_new(void);
 _EVP_PKEY_PTR EVP_PKEY_new_raw_private_key(int type, _ENGINE_PTR e, const unsigned char *key, size_t keylen) __attribute__((slice("key","keylen")));
 _EVP_PKEY_PTR EVP_PKEY_new_raw_public_key(int type, _ENGINE_PTR e, const unsigned char *key, size_t keylen) __attribute__((slice("key","keylen")));
+_EVP_PKEY_PTR EVP_PKEY_new_raw_public_key_ex(_OSSL_LIB_CTX_PTR ctx, const char *keytype, const char *propq, const unsigned char *key, size_t keylen) __attribute__((tag("3"),noescape,nocallback,slice("key","keylen")));
 int EVP_PKEY_get_size(const _EVP_PKEY_PTR pkey) __attribute__((tag("3"),tag("legacy_1","EVP_PKEY_size")));
 int EVP_PKEY_get_bits(const _EVP_PKEY_PTR pkey) __attribute__((tag("3"),tag("legacy_1","EVP_PKEY_bits"))); 
 void EVP_PKEY_free(_EVP_PKEY_PTR arg0);
@@ -434,8 +436,8 @@ const char *OBJ_nid2sn(int n) __attribute__((noerror));
 _EVP_KEYMGMT_PTR EVP_KEYMGMT_fetch(_OSSL_LIB_CTX_PTR libctx, const char *algorithm, const char *properties) __attribute__((tag("3"),optional));
 void EVP_KEYMGMT_free(_EVP_KEYMGMT_PTR keymgmt) __attribute__((tag("3")));
 int EVP_PKEY_encapsulate_init(_EVP_PKEY_CTX_PTR ctx, const _OSSL_PARAM_PTR params) __attribute__((tag("3")));
-int EVP_PKEY_encapsulate(_EVP_PKEY_CTX_PTR ctx, unsigned char *wrappedkey, size_t *wrappedkeylen, unsigned char *genkey, size_t *genkeylen) __attribute__((tag("3")));
+int EVP_PKEY_encapsulate(_EVP_PKEY_CTX_PTR ctx, unsigned char *wrappedkey, size_t *wrappedkeylen, unsigned char *genkey, size_t *genkeylen) __attribute__((tag("3"),noescape,nocallback));
 int EVP_PKEY_decapsulate_init(_EVP_PKEY_CTX_PTR ctx, const _OSSL_PARAM_PTR params) __attribute__((tag("3")));
-int EVP_PKEY_decapsulate(_EVP_PKEY_CTX_PTR ctx, unsigned char *genkey, size_t *genkeylen, const unsigned char *wrappedkey, size_t wrappedkeylen) __attribute__((tag("3")));
+int EVP_PKEY_decapsulate(_EVP_PKEY_CTX_PTR ctx, unsigned char *genkey, size_t *genkeylen, const unsigned char *wrappedkey, size_t wrappedkeylen) __attribute__((tag("3"),noescape,nocallback));
 
 #endif // _GO_OSSL_SHIMS_H
