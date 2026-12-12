@@ -374,9 +374,17 @@ func setOAEPPadding(ctx ossl.EVP_PKEY_CTX_PTR, h, mgfHash hash.Hash, label []byt
 			return errors.New("crypto/rsa: unsupported hash function")
 		}
 	}
-	// setPadding must happen before setting EVP_PKEY_CTRL_RSA_OAEP_MD.
-	if _, err := ossl.EVP_PKEY_CTX_ctrl(ctx, ossl.EVP_PKEY_RSA, -1, ossl.EVP_PKEY_CTRL_RSA_PADDING, ossl.RSA_PKCS1_OAEP_PADDING, nil); err != nil {
+	setPadding := func() error {
+		_, err := ossl.EVP_PKEY_CTX_ctrl(ctx, ossl.EVP_PKEY_RSA, -1, ossl.EVP_PKEY_CTRL_RSA_PADDING, ossl.RSA_PKCS1_OAEP_PADDING, nil)
 		return err
+	}
+	if major() == 1 {
+		// OpenSSL 1 rejects EVP_PKEY_CTRL_RSA_OAEP_MD, EVP_PKEY_CTRL_RSA_MGF1_MD
+		// and EVP_PKEY_CTRL_RSA_OAEP_LABEL unless the padding is already OAEP,
+		// so setPadding must happen before them.
+		if err := setPadding(); err != nil {
+			return err
+		}
 	}
 	if _, err := ossl.EVP_PKEY_CTX_ctrl(ctx, ossl.EVP_PKEY_RSA, -1, ossl.EVP_PKEY_CTRL_RSA_OAEP_MD, 0, unsafe.Pointer(md)); err != nil {
 		return err
@@ -404,6 +412,14 @@ func setOAEPPadding(ctx ossl.EVP_PKEY_CTX_PTR, h, mgfHash hash.Hash, label []byt
 			cryptoFree(unsafe.Pointer(clabel))
 			return err
 		}
+	}
+	if major() != 1 {
+		// OpenSSL 3+ accepts the OAEP parameters in any order, so setPadding
+		// happens after them. Setting OAEP padding with no OAEP digest set
+		// yet makes the provider implicitly fetch SHA-1 as the default, which
+		// is wasted work when another digest is about to be set, and fails
+		// outright with FIPS providers that do not offer SHA-1.
+		return setPadding()
 	}
 	return nil
 }
