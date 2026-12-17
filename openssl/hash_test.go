@@ -133,8 +133,10 @@ func TestHash_BinaryMarshaler(t *testing.T) {
 			state, err := hashMarshaler.MarshalBinary()
 			if err != nil {
 				if errors.Is(err, errors.ErrUnsupported) || strings.Contains(err.Error(), "hash state is not marshallable") {
-					if ch == crypto.SHA256 && osslsetup.VersionMajor() == 3 && openssl.HashProviderName(hashMarshaler) == "default" {
-						t.Fatalf("OpenSSL 3 default provider must support SHA-256 marshaling: %v", err)
+					major := osslsetup.VersionMajor()
+					if ch == crypto.SHA256 && major >= 3 && osslsetup.IsTestedMajor(major) &&
+						openssl.HashProviderName(hashMarshaler) == "default" {
+						t.Fatalf("OpenSSL %d default provider must support SHA-256 marshaling: %v", major, err)
 					}
 					t.Skip("BinaryMarshaler not supported")
 				}
