@@ -3,6 +3,8 @@
 
 package openssl
 
+import "github.com/microsoft/go-crypto-openssl/internal/ossl"
+
 var ErrOpen = errOpen
 
 // MLKEM constants for testing against the stdlib
@@ -27,3 +29,13 @@ var (
 )
 
 var HashBufSize = hashBufSize
+
+func HashProviderName(h *Hash) string {
+	if major() == 1 {
+		return ""
+	}
+	if provider := ossl.EVP_MD_get0_provider(h.alg.md); provider != nil {
+		return goString(ossl.OSSL_PROVIDER_get0_name(provider))
+	}
+	return ""
+}

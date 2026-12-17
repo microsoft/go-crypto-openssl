@@ -20,6 +20,7 @@ import (
 	_ "crypto/sha512"
 
 	"github.com/microsoft/go-crypto-openssl/openssl"
+	"github.com/microsoft/go-crypto-openssl/osslsetup"
 )
 
 func cryptoToHash(h crypto.Hash) func() *openssl.Hash {
@@ -132,6 +133,11 @@ func TestHash_BinaryMarshaler(t *testing.T) {
 			state, err := hashMarshaler.MarshalBinary()
 			if err != nil {
 				if errors.Is(err, errors.ErrUnsupported) || strings.Contains(err.Error(), "hash state is not marshallable") {
+					major := osslsetup.VersionMajor()
+					if ch == crypto.SHA256 && major >= 3 && osslsetup.IsTestedMajor(major) &&
+						openssl.HashProviderName(hashMarshaler) == "default" {
+						t.Fatalf("OpenSSL %d default provider must support SHA-256 marshaling: %v", major, err)
+					}
 					t.Skip("BinaryMarshaler not supported")
 				}
 				t.Fatalf("MarshalBinary failed: %v", err)
