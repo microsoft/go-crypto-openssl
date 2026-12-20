@@ -84,3 +84,47 @@ int example(CONTEXT_PTR ctx, void* opaque, const unsigned char* input, size_t in
 		})
 	}
 }
+
+func TestGenerateSliceLenChecks(t *testing.T) {
+	var src mkcgo.Source
+	err := src.Parse(strings.NewReader(`
+int update(unsigned char *out, int *outl, const unsigned char *in, int inl, const unsigned char *data, size_t size) __attribute__((slice(out, outl), slice(in, inl), slice(data, size)));
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wantPanic = `panic("Update: len(in) exceeds the signed 32-bit limit of 2147483647")`
+	for _, tt := range []struct {
+		name    string
+		ret     string
+		noError bool
+		want    string
+	}{
+		{"error", "int", false, `return _zero, errors.New("Update: len(in) exceeds the signed 32-bit limit of 2147483647")`},
+		{"noerror", "int", true, wantPanic},
+		{"void", "void", false, wantPanic},
+	} {
+		src.Funcs[0].Ret, src.Funcs[0].NoError = tt.ret, tt.noError
+		var cgo, nocgo strings.Builder
+		generateGoCgo(&src, &cgo)
+		generateGoNocgo(&src, &nocgo)
+		for _, mode := range []struct {
+			name, code, call string
+		}{
+			{"cgo", cgo.String(), "C._mkcgo_update("},
+			{"nocgo", nocgo.String(), "syscallN("},
+		} {
+			t.Run(mode.name+"/"+tt.name, func(t *testing.T) {
+				before, _, ok := strings.Cut(mode.code, mode.call)
+				if !ok || !strings.Contains(before, "if len(in) > 1<<31-1 {") || !strings.Contains(before, tt.want) ||
+					!strings.Contains(before, "outl != nil && int(*outl) > len(out)") ||
+					strings.Contains(mode.code, "if len(data)") || strings.Contains(mode.code, "if len(out)") {
+					t.Fatalf("incorrect slice length checks before %s:\n%s", mode.call, mode.code)
+				}
+				if strings.Contains(before, `"errors"`) != (tt.want != wantPanic) {
+					t.Errorf("incorrect errors import for %s", tt.name)
+				}
+			})
+		}
+	}
+}

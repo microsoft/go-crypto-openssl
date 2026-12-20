@@ -8,6 +8,7 @@
 package ossl
 
 import (
+	"errors"
 	"runtime"
 	"unsafe"
 )
@@ -93,6 +94,10 @@ func BIO_s_mem() BIO_METHOD_PTR {
 var _mkcgo_BN_bin2bn uintptr
 
 func BN_bin2bn(arg0 []byte, arg2 BIGNUM_PTR) (BIGNUM_PTR, error) {
+	if len(arg0) > 1<<31-1 {
+		var _zero BIGNUM_PTR
+		return _zero, errors.New("BN_bin2bn: len(arg0) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(1, _mkcgo_BN_bin2bn, uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(arg0)))), uintptr(len(arg0)), uintptr(arg2), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(arg0)
@@ -103,6 +108,10 @@ func BN_bin2bn(arg0 []byte, arg2 BIGNUM_PTR) (BIGNUM_PTR, error) {
 var _mkcgo_BN_bn2binpad uintptr
 
 func BN_bn2binpad(a BIGNUM_PTR, to []byte) (int32, error) {
+	if len(to) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("BN_bn2binpad: len(to) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(2, _mkcgo_BN_bn2binpad, uintptr(a), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(to)))), uintptr(len(to)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(a)
@@ -113,6 +122,10 @@ func BN_bn2binpad(a BIGNUM_PTR, to []byte) (int32, error) {
 var _mkcgo_BN_bn2lebinpad uintptr
 
 func BN_bn2lebinpad(a BIGNUM_PTR, to []byte) (int32, error) {
+	if len(to) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("BN_bn2lebinpad: len(to) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(2, _mkcgo_BN_bn2lebinpad, uintptr(a), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(to)))), uintptr(len(to)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(a)
@@ -144,6 +157,10 @@ func BN_free(arg0 BIGNUM_PTR) {
 var _mkcgo_BN_lebin2bn uintptr
 
 func BN_lebin2bn(s []byte, ret BIGNUM_PTR) (BIGNUM_PTR, error) {
+	if len(s) > 1<<31-1 {
+		var _zero BIGNUM_PTR
+		return _zero, errors.New("BN_lebin2bn: len(s) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(1, _mkcgo_BN_lebin2bn, uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(s)))), uintptr(len(s)), uintptr(ret), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(s)
@@ -540,6 +557,10 @@ func EVP_CipherUpdate(ctx EVP_CIPHER_CTX_PTR, out []byte, outl *int32, in []byte
 	if outl != nil && int(*outl) > len(out) {
 		panic("EVP_CipherUpdate: *outl exceeds len(out)")
 	}
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_CipherUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_EVP_CipherUpdate, uintptr(ctx), uintptr(unsafe.Pointer(unsafe.SliceData(out))), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(unsafe.SliceData(in))), uintptr(len(in)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(ctx)
@@ -581,6 +602,10 @@ var _mkcgo_EVP_DecryptUpdate uintptr
 func EVP_DecryptUpdate(ctx EVP_CIPHER_CTX_PTR, out []byte, outl *int32, in []byte) (int32, error) {
 	if outl != nil && int(*outl) > len(out) {
 		panic("EVP_DecryptUpdate: *outl exceeds len(out)")
+	}
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_DecryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
 	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_EVP_DecryptUpdate, uintptr(ctx), uintptr(unsafe.Pointer(unsafe.SliceData(out))), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(unsafe.SliceData(in))), uintptr(len(in)), uintptr(unsafe.Pointer(&_err)))
@@ -784,6 +809,10 @@ var _mkcgo_EVP_EncryptUpdate uintptr
 func EVP_EncryptUpdate(ctx EVP_CIPHER_CTX_PTR, out []byte, outl *int32, in []byte) (int32, error) {
 	if outl != nil && int(*outl) > len(out) {
 		panic("EVP_EncryptUpdate: *outl exceeds len(out)")
+	}
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_EncryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
 	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_EVP_EncryptUpdate, uintptr(ctx), uintptr(unsafe.Pointer(unsafe.SliceData(out))), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(unsafe.SliceData(in))), uintptr(len(in)), uintptr(unsafe.Pointer(&_err)))
@@ -1092,6 +1121,10 @@ func EVP_MD_get_type(md EVP_MD_PTR) int32 {
 var _mkcgo_EVP_PKEY_CTX_add1_hkdf_info uintptr
 
 func EVP_PKEY_CTX_add1_hkdf_info(arg0 EVP_PKEY_CTX_PTR, arg1 []byte) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_add1_hkdf_info: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_CTX_add1_hkdf_info, uintptr(arg0), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(arg1)))), uintptr(len(arg1)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(arg0)
@@ -1160,6 +1193,10 @@ func EVP_PKEY_CTX_new_id(id int32, e ENGINE_PTR) (EVP_PKEY_CTX_PTR, error) {
 var _mkcgo_EVP_PKEY_CTX_set0_rsa_oaep_label uintptr
 
 func EVP_PKEY_CTX_set0_rsa_oaep_label(ctx EVP_PKEY_CTX_PTR, label []byte) (int32, error) {
+	if len(label) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_set0_rsa_oaep_label: len(label) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_CTX_set0_rsa_oaep_label, uintptr(ctx), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(label)))), uintptr(len(label)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(ctx)
@@ -1170,6 +1207,10 @@ func EVP_PKEY_CTX_set0_rsa_oaep_label(ctx EVP_PKEY_CTX_PTR, label []byte) (int32
 var _mkcgo_EVP_PKEY_CTX_set1_hkdf_key uintptr
 
 func EVP_PKEY_CTX_set1_hkdf_key(arg0 EVP_PKEY_CTX_PTR, arg1 []byte) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_set1_hkdf_key: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_CTX_set1_hkdf_key, uintptr(arg0), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(arg1)))), uintptr(len(arg1)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(arg0)
@@ -1180,6 +1221,10 @@ func EVP_PKEY_CTX_set1_hkdf_key(arg0 EVP_PKEY_CTX_PTR, arg1 []byte) (int32, erro
 var _mkcgo_EVP_PKEY_CTX_set1_hkdf_salt uintptr
 
 func EVP_PKEY_CTX_set1_hkdf_salt(arg0 EVP_PKEY_CTX_PTR, arg1 []byte) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_set1_hkdf_salt: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_EVP_PKEY_CTX_set1_hkdf_salt, uintptr(arg0), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(arg1)))), uintptr(len(arg1)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(arg0)
@@ -2046,6 +2091,10 @@ func HMAC_Final(arg0 HMAC_CTX_PTR, arg1 []byte, arg2 *uint32) (int32, error) {
 var _mkcgo_HMAC_Init_ex uintptr
 
 func HMAC_Init_ex(arg0 HMAC_CTX_PTR, arg1 []byte, arg3 EVP_MD_PTR, arg4 ENGINE_PTR) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("HMAC_Init_ex: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_HMAC_Init_ex, uintptr(arg0), uintptr(unsafe.Pointer(unsafe.SliceData(arg1))), uintptr(len(arg1)), uintptr(arg3), uintptr(arg4), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(arg0)
@@ -2251,6 +2300,18 @@ func OpenSSL_version_num() uint64 {
 var _mkcgo_PKCS5_PBKDF2_HMAC uintptr
 
 func PKCS5_PBKDF2_HMAC(pass []byte, salt []byte, iter int32, digest EVP_MD_PTR, out []byte) (int32, error) {
+	if len(pass) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("PKCS5_PBKDF2_HMAC: len(pass) exceeds the signed 32-bit limit of 2147483647")
+	}
+	if len(salt) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("PKCS5_PBKDF2_HMAC: len(salt) exceeds the signed 32-bit limit of 2147483647")
+	}
+	if len(out) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("PKCS5_PBKDF2_HMAC: len(out) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_PKCS5_PBKDF2_HMAC, uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(pass)))), uintptr(len(pass)), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(salt)))), uintptr(len(salt)), uintptr(iter), uintptr(digest), uintptr(len(out)), uintptr(mkcgoEscapePtrOssl(unsafe.Pointer(unsafe.SliceData(out)))), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(pass)
@@ -2263,6 +2324,10 @@ func PKCS5_PBKDF2_HMAC(pass []byte, salt []byte, iter int32, digest EVP_MD_PTR, 
 var _mkcgo_RAND_bytes uintptr
 
 func RAND_bytes(buf []byte) (int32, error) {
+	if len(buf) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("RAND_bytes: len(buf) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
 	r0, _ := syscallN(3, _mkcgo_RAND_bytes, uintptr(unsafe.Pointer(unsafe.SliceData(buf))), uintptr(len(buf)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(buf)
