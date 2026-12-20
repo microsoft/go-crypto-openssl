@@ -108,6 +108,7 @@ package ossl
 #cgo nocallback _mkcgo_RAND_bytes_ex
 */
 import "C"
+import "errors"
 import "unsafe"
 
 type BIGNUM_PTR = C._BIGNUM_PTR
@@ -221,18 +222,30 @@ func BIO_s_mem() BIO_METHOD_PTR {
 }
 
 func BN_bin2bn(arg0 []byte, arg2 BIGNUM_PTR) (BIGNUM_PTR, error) {
+	if len(arg0) > 1<<31-1 {
+		var _zero BIGNUM_PTR
+		return _zero, errors.New("BN_bin2bn: len(arg0) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_BN_bin2bn((*C.uchar)(unsafe.Pointer(unsafe.SliceData(arg0))), C.int(len(arg0)), arg2, mkcgoNoEscape(&_err))
 	return _ret, newMkcgoErr("BN_bin2bn", uintptr(_err))
 }
 
 func BN_bn2binpad(a BIGNUM_PTR, to []byte) (int32, error) {
+	if len(to) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("BN_bn2binpad: len(to) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_BN_bn2binpad(a, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(to))), C.int(len(to)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("BN_bn2binpad", uintptr(_err))
 }
 
 func BN_bn2lebinpad(a BIGNUM_PTR, to []byte) (int32, error) {
+	if len(to) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("BN_bn2lebinpad: len(to) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_BN_bn2lebinpad(a, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(to))), C.int(len(to)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("BN_bn2lebinpad", uintptr(_err))
@@ -251,6 +264,10 @@ func BN_free(arg0 BIGNUM_PTR) {
 }
 
 func BN_lebin2bn(s []byte, ret BIGNUM_PTR) (BIGNUM_PTR, error) {
+	if len(s) > 1<<31-1 {
+		var _zero BIGNUM_PTR
+		return _zero, errors.New("BN_lebin2bn: len(s) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_BN_lebin2bn((*C.uchar)(unsafe.Pointer(unsafe.SliceData(s))), C.int(len(s)), ret, mkcgoNoEscape(&_err))
 	return _ret, newMkcgoErr("BN_lebin2bn", uintptr(_err))
@@ -478,6 +495,10 @@ func EVP_CipherUpdate(ctx EVP_CIPHER_CTX_PTR, out []byte, outl *int32, in []byte
 	if outl != nil && int(*outl) > len(out) {
 		panic("EVP_CipherUpdate: *outl exceeds len(out)")
 	}
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_CipherUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_CipherUpdate(ctx, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(out))), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(in))), C.int(len(in)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_CipherUpdate", uintptr(_err))
@@ -501,6 +522,10 @@ func EVP_DecryptInit_ex(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, impl ENGI
 func EVP_DecryptUpdate(ctx EVP_CIPHER_CTX_PTR, out []byte, outl *int32, in []byte) (int32, error) {
 	if outl != nil && int(*outl) > len(out) {
 		panic("EVP_DecryptUpdate: *outl exceeds len(out)")
+	}
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_DecryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
 	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_DecryptUpdate(ctx, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(out))), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(in))), C.int(len(in)), mkcgoNoEscape(&_err))
@@ -619,6 +644,10 @@ func EVP_EncryptInit_ex(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, impl ENGI
 func EVP_EncryptUpdate(ctx EVP_CIPHER_CTX_PTR, out []byte, outl *int32, in []byte) (int32, error) {
 	if outl != nil && int(*outl) > len(out) {
 		panic("EVP_EncryptUpdate: *outl exceeds len(out)")
+	}
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_EncryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
 	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_EncryptUpdate(ctx, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(out))), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(in))), C.int(len(in)), mkcgoNoEscape(&_err))
@@ -800,6 +829,10 @@ func EVP_MD_get_type(md EVP_MD_PTR) int32 {
 }
 
 func EVP_PKEY_CTX_add1_hkdf_info(arg0 EVP_PKEY_CTX_PTR, arg1 []byte) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_add1_hkdf_info: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_PKEY_CTX_add1_hkdf_info(arg0, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(arg1))), C.int(len(arg1)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_PKEY_CTX_add1_hkdf_info", uintptr(_err))
@@ -840,18 +873,30 @@ func EVP_PKEY_CTX_new_id(id int32, e ENGINE_PTR) (EVP_PKEY_CTX_PTR, error) {
 }
 
 func EVP_PKEY_CTX_set0_rsa_oaep_label(ctx EVP_PKEY_CTX_PTR, label []byte) (int32, error) {
+	if len(label) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_set0_rsa_oaep_label: len(label) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_PKEY_CTX_set0_rsa_oaep_label(ctx, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(label))), C.int(len(label)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_PKEY_CTX_set0_rsa_oaep_label", uintptr(_err))
 }
 
 func EVP_PKEY_CTX_set1_hkdf_key(arg0 EVP_PKEY_CTX_PTR, arg1 []byte) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_set1_hkdf_key: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_PKEY_CTX_set1_hkdf_key(arg0, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(arg1))), C.int(len(arg1)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_PKEY_CTX_set1_hkdf_key", uintptr(_err))
 }
 
 func EVP_PKEY_CTX_set1_hkdf_salt(arg0 EVP_PKEY_CTX_PTR, arg1 []byte) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_PKEY_CTX_set1_hkdf_salt: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_EVP_PKEY_CTX_set1_hkdf_salt(arg0, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(arg1))), C.int(len(arg1)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_PKEY_CTX_set1_hkdf_salt", uintptr(_err))
@@ -1377,6 +1422,10 @@ func HMAC_Final(arg0 HMAC_CTX_PTR, arg1 []byte, arg2 *uint32) (int32, error) {
 }
 
 func HMAC_Init_ex(arg0 HMAC_CTX_PTR, arg1 []byte, arg3 EVP_MD_PTR, arg4 ENGINE_PTR) (int32, error) {
+	if len(arg1) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("HMAC_Init_ex: len(arg1) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_HMAC_Init_ex(arg0, (*C.uchar)(unsafe.Pointer(unsafe.SliceData(arg1))), C.int(len(arg1)), arg3, arg4, mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("HMAC_Init_ex", uintptr(_err))
@@ -1501,12 +1550,28 @@ func OpenSSL_version_num() uint64 {
 }
 
 func PKCS5_PBKDF2_HMAC(pass []byte, salt []byte, iter int32, digest EVP_MD_PTR, out []byte) (int32, error) {
+	if len(pass) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("PKCS5_PBKDF2_HMAC: len(pass) exceeds the signed 32-bit limit of 2147483647")
+	}
+	if len(salt) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("PKCS5_PBKDF2_HMAC: len(salt) exceeds the signed 32-bit limit of 2147483647")
+	}
+	if len(out) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("PKCS5_PBKDF2_HMAC: len(out) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_PKCS5_PBKDF2_HMAC((*C.char)(unsafe.Pointer(unsafe.SliceData(pass))), C.int(len(pass)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(salt))), C.int(len(salt)), C.int(iter), digest, C.int(len(out)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(out))), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("PKCS5_PBKDF2_HMAC", uintptr(_err))
 }
 
 func RAND_bytes(buf []byte) (int32, error) {
+	if len(buf) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("RAND_bytes: len(buf) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
 	_ret := C._mkcgo_RAND_bytes((*C.uchar)(unsafe.Pointer(unsafe.SliceData(buf))), C.int(len(buf)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("RAND_bytes", uintptr(_err))
