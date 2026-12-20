@@ -9,6 +9,7 @@ package ossl
 #include "zossl.h"
 */
 import "C"
+import "errors"
 import "unsafe"
 
 type BIGNUM_PTR = C._BIGNUM_PTR
@@ -379,9 +380,13 @@ func EVP_CipherInit_ex2(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, key *byte
 	return int32(_ret), newMkcgoErr("EVP_CipherInit_ex2", uintptr(_err))
 }
 
-func EVP_CipherUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in *byte, inl int32) (int32, error) {
+func EVP_CipherUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in []byte) (int32, error) {
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_CipherUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
-	_ret := C._mkcgo_EVP_CipherUpdate(ctx, (*C.uchar)(unsafe.Pointer(out)), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(in)), C.int(inl), mkcgoNoEscape(&_err))
+	_ret := C._mkcgo_EVP_CipherUpdate(ctx, (*C.uchar)(unsafe.Pointer(out)), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(in))), C.int(len(in)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_CipherUpdate", uintptr(_err))
 }
 
@@ -397,9 +402,13 @@ func EVP_DecryptInit_ex(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, impl ENGI
 	return int32(_ret), newMkcgoErr("EVP_DecryptInit_ex", uintptr(_err))
 }
 
-func EVP_DecryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in *byte, inl int32) (int32, error) {
+func EVP_DecryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in []byte) (int32, error) {
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_DecryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
-	_ret := C._mkcgo_EVP_DecryptUpdate(ctx, (*C.uchar)(unsafe.Pointer(out)), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(in)), C.int(inl), mkcgoNoEscape(&_err))
+	_ret := C._mkcgo_EVP_DecryptUpdate(ctx, (*C.uchar)(unsafe.Pointer(out)), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(in))), C.int(len(in)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_DecryptUpdate", uintptr(_err))
 }
 
@@ -493,9 +502,13 @@ func EVP_EncryptInit_ex(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, impl ENGI
 	return int32(_ret), newMkcgoErr("EVP_EncryptInit_ex", uintptr(_err))
 }
 
-func EVP_EncryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in *byte, inl int32) (int32, error) {
+func EVP_EncryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in []byte) (int32, error) {
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_EncryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err C.uintptr_t
-	_ret := C._mkcgo_EVP_EncryptUpdate(ctx, (*C.uchar)(unsafe.Pointer(out)), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(in)), C.int(inl), mkcgoNoEscape(&_err))
+	_ret := C._mkcgo_EVP_EncryptUpdate(ctx, (*C.uchar)(unsafe.Pointer(out)), (*C.int)(unsafe.Pointer(outl)), (*C.uchar)(unsafe.Pointer(unsafe.SliceData(in))), C.int(len(in)), mkcgoNoEscape(&_err))
 	return int32(_ret), newMkcgoErr("EVP_EncryptUpdate", uintptr(_err))
 }
 

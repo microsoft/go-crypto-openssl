@@ -117,6 +117,14 @@ func SetFIPS(enable bool) error {
 	return osslsetup.SetFIPS(enable)
 }
 
+// sliceNeverNil returns b if non-nil, and a non-nil zero-length slice otherwise.
+func sliceNeverNil(b []byte) []byte {
+	if b == nil {
+		return []byte{}
+	}
+	return b
+}
+
 var zero byte
 
 // baseNeverEmpty returns the address of the underlying array in b.

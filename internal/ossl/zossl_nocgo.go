@@ -5,6 +5,7 @@
 package ossl
 
 import (
+	"errors"
 	"runtime"
 	"unsafe"
 )
@@ -520,9 +521,13 @@ func EVP_CipherInit_ex2(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, key *byte
 
 var _mkcgo_EVP_CipherUpdate uintptr
 
-func EVP_CipherUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in *byte, inl int32) (int32, error) {
+func EVP_CipherUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in []byte) (int32, error) {
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_CipherUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
-	r0, _ := syscallN(3, _mkcgo_EVP_CipherUpdate, uintptr(ctx), uintptr(unsafe.Pointer(out)), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(in)), uintptr(inl), uintptr(unsafe.Pointer(&_err)))
+	r0, _ := syscallN(3, _mkcgo_EVP_CipherUpdate, uintptr(ctx), uintptr(unsafe.Pointer(out)), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(unsafe.SliceData(in))), uintptr(len(in)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(ctx)
 	runtime.KeepAlive(out)
 	runtime.KeepAlive(outl)
@@ -556,9 +561,13 @@ func EVP_DecryptInit_ex(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, impl ENGI
 
 var _mkcgo_EVP_DecryptUpdate uintptr
 
-func EVP_DecryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in *byte, inl int32) (int32, error) {
+func EVP_DecryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in []byte) (int32, error) {
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_DecryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
-	r0, _ := syscallN(3, _mkcgo_EVP_DecryptUpdate, uintptr(ctx), uintptr(unsafe.Pointer(out)), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(in)), uintptr(inl), uintptr(unsafe.Pointer(&_err)))
+	r0, _ := syscallN(3, _mkcgo_EVP_DecryptUpdate, uintptr(ctx), uintptr(unsafe.Pointer(out)), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(unsafe.SliceData(in))), uintptr(len(in)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(ctx)
 	runtime.KeepAlive(out)
 	runtime.KeepAlive(outl)
@@ -737,9 +746,13 @@ func EVP_EncryptInit_ex(ctx EVP_CIPHER_CTX_PTR, __type EVP_CIPHER_PTR, impl ENGI
 
 var _mkcgo_EVP_EncryptUpdate uintptr
 
-func EVP_EncryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in *byte, inl int32) (int32, error) {
+func EVP_EncryptUpdate(ctx EVP_CIPHER_CTX_PTR, out *byte, outl *int32, in []byte) (int32, error) {
+	if len(in) > 1<<31-1 {
+		var _zero int32
+		return _zero, errors.New("EVP_EncryptUpdate: len(in) exceeds the signed 32-bit limit of 2147483647")
+	}
 	var _err uintptr
-	r0, _ := syscallN(3, _mkcgo_EVP_EncryptUpdate, uintptr(ctx), uintptr(unsafe.Pointer(out)), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(in)), uintptr(inl), uintptr(unsafe.Pointer(&_err)))
+	r0, _ := syscallN(3, _mkcgo_EVP_EncryptUpdate, uintptr(ctx), uintptr(unsafe.Pointer(out)), uintptr(unsafe.Pointer(outl)), uintptr(unsafe.Pointer(unsafe.SliceData(in))), uintptr(len(in)), uintptr(unsafe.Pointer(&_err)))
 	runtime.KeepAlive(ctx)
 	runtime.KeepAlive(out)
 	runtime.KeepAlive(outl)
