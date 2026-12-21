@@ -9,6 +9,7 @@ import (
 	"go/token"
 	"io"
 	"maps"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -84,6 +85,9 @@ func generateGoCgo(src *mkcgo.Source, w io.Writer) {
 	}
 	fmt.Fprintf(w, "*/\n")
 	fmt.Fprintf(w, "import \"C\"\n")
+	if needsErrorsImport(src) {
+		fmt.Fprintf(w, "import \"errors\"\n")
+	}
 	fmt.Fprintf(w, "import \"unsafe\"\n\n")
 
 	// Generate Externs for C extern variables.
@@ -368,7 +372,7 @@ func generateGoFn(fn *mkcgo.Func, w io.Writer) {
 		// Easy path, just call the C function. No need to write the return types,
 		// nor do error handling, nor cast the return value.
 		fmt.Fprintf(w, "{\n")
-		generateSliceLenPointerChecks(fn, w)
+		generateSliceLenChecks(fn, w)
 		fmt.Fprintf(w, "\t%s\n", fnCall)
 		fmt.Fprintf(w, "}\n\n")
 		return
@@ -380,7 +384,7 @@ func generateGoFn(fn *mkcgo.Func, w io.Writer) {
 		fmt.Fprintf(w, " (%s, error) ", goType)
 	}
 	fmt.Fprintf(w, "{\n")
-	generateSliceLenPointerChecks(fn, w)
+	generateSliceLenChecks(fn, w)
 
 	// Function call
 	var needUnsafeCast bool
@@ -567,6 +571,10 @@ func isPointerParam(param *mkcgo.Param) bool {
 	return param != nil && strings.Contains(param.Type, "*")
 }
 
+func isIntParam(param *mkcgo.Param) bool {
+	return param != nil && strings.TrimPrefix(param.Type, "const ") == "int"
+}
+
 func shouldSkipSliceLenParam(fn *mkcgo.Func, param *mkcgo.Param) bool {
 	if _, ok := fn.SliceFromLen(param.Name); !ok {
 		return false
@@ -574,15 +582,41 @@ func shouldSkipSliceLenParam(fn *mkcgo.Func, param *mkcgo.Param) bool {
 	return !isPointerParam(param)
 }
 
-func generateSliceLenPointerChecks(fn *mkcgo.Func, w io.Writer) {
-	for _, slice := range fn.Slice {
-		lenParam, ok := fnParamByName(fn, slice.Len)
-		if !ok || !isPointerParam(lenParam) {
+func needsErrorsImport(src *mkcgo.Source) bool {
+	for _, fn := range src.Funcs {
+		if !fnCalledFromGo(fn) || !fnNeedErrWrapper(fn) {
 			continue
 		}
-		fmt.Fprintf(w, "\tif %s != nil && int(*%s) > len(%s) {\n", slice.Len, slice.Len, slice.Ptr)
-		fmt.Fprintf(w, "\t\tpanic(\"%s: *%s exceeds len(%s)\")\n", goSymName(fn.Name), slice.Len, slice.Ptr)
-		fmt.Fprintf(w, "\t}\n")
+		for _, slice := range fn.Slice {
+			if p, _ := fnParamByName(fn, slice.Len); isIntParam(p) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func generateSliceLenChecks(fn *mkcgo.Func, w io.Writer) {
+	for _, slice := range fn.Slice {
+		lenParam, _ := fnParamByName(fn, slice.Len)
+		switch {
+		case isPointerParam(lenParam):
+			fmt.Fprintf(w, "\tif %s != nil && int(*%s) > len(%s) {\n", slice.Len, slice.Len, slice.Ptr)
+			fmt.Fprintf(w, "\t\tpanic(\"%s: *%s exceeds len(%s)\")\n", goSymName(fn.Name), slice.Len, slice.Ptr)
+			fmt.Fprintf(w, "\t}\n")
+		case isIntParam(lenParam):
+			// Check before cgo narrows the length or the native ABI reads only its low 32 bits.
+			fmt.Fprintf(w, "\tif len(%s) > 1<<31-1 {\n", slice.Ptr)
+			msg := fmt.Sprintf("%s: len(%s) exceeds the signed 32-bit limit of %d", goSymName(fn.Name), slice.Ptr, math.MaxInt32)
+			if fnNeedErrWrapper(fn) {
+				typ, _ := cTypeToGo(fn.Ret, false)
+				fmt.Fprintf(w, "\t\tvar _zero %s\n", typ)
+				fmt.Fprintf(w, "\t\treturn _zero, errors.New(%q)\n", msg)
+			} else {
+				fmt.Fprintf(w, "\t\tpanic(%q)\n", msg)
+			}
+			fmt.Fprintf(w, "\t}\n")
+		}
 	}
 }
 
@@ -794,6 +828,9 @@ func generateGoNocgo(src *mkcgo.Source, w io.Writer) {
 
 	// Import necessary packages for nocgo mode
 	fmt.Fprintf(w, "import (\n")
+	if needsErrorsImport(src) {
+		fmt.Fprintf(w, "\t\"errors\"\n")
+	}
 	fmt.Fprintf(w, "\t\"runtime\"\n")
 	fmt.Fprintf(w, "\t\"unsafe\"\n")
 	fmt.Fprintf(w, ")\n\n")
@@ -1139,7 +1176,7 @@ func generateNocgoFn(typePtrs map[string]bool, src *mkcgo.Source, fn *mkcgo.Func
 	}
 
 	fmt.Fprintf(w, " {\n")
-	generateSliceLenPointerChecks(fn, w)
+	generateSliceLenChecks(fn, w)
 
 	// Special handling for MacOS ARM64 stack params
 	// Generate architecture-specific code
