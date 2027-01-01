@@ -239,6 +239,70 @@ random = nonexistent-test-rng
 	}).SealWithRandomNonce(out, nonce, plaintext, nil)
 }
 
+func testInvalidIVs(t *testing.T, size int, newMode func([]byte)) {
+	iv := make([]byte, size)
+	for _, tt := range []struct {
+		name string
+		iv   []byte
+	}{
+		{"nil", nil},
+		{"empty", []byte{}},
+		{"short", iv[:size-1]},
+		{"shortTight", make([]byte, size-1)},
+		{"long", make([]byte, size+1)},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			assertPanic(t, func() { newMode(tt.iv) })
+		})
+	}
+}
+
+func TestCBCIVLength(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		supported bool
+		newCipher func([]byte) (cipher.Block, error)
+		key       string
+	}{
+		{"AES", true, openssl.NewAESCipher, "0123456789abcdef"},
+		{"DES", openssl.SupportsDESCipher(), openssl.NewDESCipher, "abcdefgh"},
+		{"3DES", openssl.SupportsTripleDESCipher(), openssl.NewTripleDESCipher, "abcdefgh12345678ABCDEFGH"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if !tt.supported {
+				t.Skip("cipher not supported")
+			}
+			block, err := tt.newCipher([]byte(tt.key))
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Call the hooks directly: crypto/cipher checks the IV before dispatching CBC.
+			cbc, ok := block.(interface {
+				NewCBCEncrypter([]byte) cipher.BlockMode
+				NewCBCDecrypter([]byte) cipher.BlockMode
+			})
+			if !ok {
+				t.Skip("CBC not supported")
+			}
+			size := block.BlockSize()
+			t.Run("encrypt", func(t *testing.T) {
+				testInvalidIVs(t, size, func(iv []byte) { cbc.NewCBCEncrypter(iv) })
+			})
+			t.Run("decrypt", func(t *testing.T) {
+				testInvalidIVs(t, size, func(iv []byte) { cbc.NewCBCDecrypter(iv) })
+			})
+			iv := bytes.Repeat([]byte{1}, size)
+			msg := bytes.Repeat([]byte{2}, size)
+			buf := make([]byte, size)
+			cbc.NewCBCEncrypter(iv).CryptBlocks(buf, msg)
+			cbc.NewCBCDecrypter(iv).CryptBlocks(buf, buf)
+			if !bytes.Equal(buf, msg) {
+				t.Fatalf("CBC round trip = %x, want %x", buf, msg)
+			}
+		})
+	}
+}
+
 func TestCBCSetIVLifetime(t *testing.T) {
 	block, err := openssl.NewAESCipher(make([]byte, 16))
 	if err != nil {
@@ -596,6 +660,12 @@ func TestNewCTR(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Run("IVLength", func(t *testing.T) {
+		if _, ok := c.(interface{ NewCTR([]byte) cipher.Stream }); !ok {
+			t.Skip("AES-CTR not supported")
+		}
+		testInvalidIVs(t, c.BlockSize(), func(iv []byte) { cipher.NewCTR(c, iv) })
+	})
 	for j := 0; j <= 5; j += 5 {
 		pt := input[0 : len(input)-j]
 		ctr := cipher.NewCTR(c, counter)
