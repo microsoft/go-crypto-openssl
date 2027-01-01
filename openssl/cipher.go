@@ -261,6 +261,12 @@ func (x *cipherCBC) SetIV(iv []byte) {
 }
 
 func (c *evpCipher) newCBC(iv []byte, op cipherOp) cipher.BlockMode {
+	if len(iv) != c.blockSize {
+		if op == cipherOpEncrypt {
+			panic("cipher.NewCBCEncrypter: IV length must equal block size")
+		}
+		panic("cipher.NewCBCDecrypter: IV length must equal block size")
+	}
 	ctx, err := newCipherCtx(c.kind, cipherModeCBC, op, c.key, iv)
 	if err != nil {
 		panic(err)
@@ -295,6 +301,9 @@ func (x *cipherCTR) XORKeyStream(dst, src []byte) {
 }
 
 func (c *evpCipher) newCTR(iv []byte) cipher.Stream {
+	if len(iv) != c.blockSize {
+		panic("cipher.NewCTR: IV length must equal block size")
+	}
 	ctx, err := newCipherCtx(c.kind, cipherModeCTR, cipherOpEncrypt, c.key, iv)
 	if err != nil {
 		panic(err)
